@@ -2,10 +2,10 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Relations\BelongsToMany;
-use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-class Subscription extends \Illuminate\Database\Eloquent\Model
+class Subscription extends Model
 {
     protected $fillable = [
         'tenant_id', 'plan_id', 'status', 'billing_interval', 'trial_ends_at', 'starts_at',
@@ -20,25 +20,6 @@ class Subscription extends \Illuminate\Database\Eloquent\Model
         ];
     }
 
-    public function tenant() { return $this->belongsTo(Tenant::class); }
-    public function plan() { return $this->belongsTo(SubscriptionPlan::class, 'plan_id'); }
-}
-
-class SubscriptionPlan extends \Illuminate\Database\Eloquent\Model
-{
-    protected $fillable = [
-        'code', 'name', 'description', 'monthly_price', 'annual_price', 'trial_days',
-        'max_outlets', 'max_users', 'max_products', 'max_transactions', 'storage_limit_bytes',
-        'api_requests_per_month', 'features', 'support_level', 'is_visible', 'status',
-    ];
-
-    protected function casts(): array
-    {
-        return ['features' => 'array', 'is_visible' => 'boolean'];
-    }
-
-    public function subscriptions(): HasMany
-    {
-        return $this->hasMany(Subscription::class, 'plan_id');
-    }
+    public function tenant(): BelongsTo { return $this->belongsTo(Tenant::class); }
+    public function plan(): BelongsTo { return $this->belongsTo(SubscriptionPlan::class, 'plan_id'); }
 }
