@@ -1,0 +1,43 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\BillingInvoice;
+use App\Models\BillingPaymentEvent;
+use App\Models\Subscription;
+use App\Models\SubscriptionPlan;
+use App\Models\Tenant;
+use App\Services\SaaS\SubscriptionBillingPaymentService;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class SubscriptionBillingPaymentTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_payment_activation_is_idempotent(): void
+    {
+        $tenant = Tenant::create(['slug' => 'paid-billing', 'name' => 'Paid Billing', 'status' => 'trial']);
+        $plan = SubscriptionPlan::create(['code' => 'paid-plan', 'name' => 'Paid Plan', 'monthly_price' => 100000, 'features' => [], 'status' => 'active']);
+        $subscription = Subscription::create(['tenant_id' => $tenant->id, 'plan_id' => $plan->id, 'status' => 'trial']);
+        $invoice = BillingInvoice::create([
+            'tenant_id' => $tenant->id,
+            'subscription_id' => $subscription->id,
+            'number' => 'INV-TEST-001',
+            'status' => 'pending',
+            'currency' => 'IDR',
+            'subtotal' => 100000,
+            'tax_amount' => 0,
+            'total' => 100000,
+            'billing_interval' => 'monthly',
+        ]);
+
+        $service = app(SubscriptionBillingPaymentService::class);
+        $this->assertTrue($service->markPaid($invoice, 'xendit', 'evt-001', 'pay-001', ['test' => true]));
+        $this->assertFalse($service->markPaid($invoice, 'xendit', 'evt-001', 'pay-001', ['test' => true]));
+
+        $this->assertDatabaseHas('billing_invoices', ['id' => $invoice->id, 'status' => 'paid']);
+        $this->assertDatabaseHas('subscriptions', ['id' => $subscription->id, 'status' => 'active']);
+        $this->assertSame(1, BillingPaymentEvent::where('billing_invoice_id', $invoice->id)->count());
+    }
+}
