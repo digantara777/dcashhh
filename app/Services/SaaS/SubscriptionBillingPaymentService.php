@@ -18,6 +18,14 @@ class SubscriptionBillingPaymentService
         return DB::transaction(function () use ($invoice, $provider, $eventId, $reference, $payload): bool {
             $invoice = BillingInvoice::whereKey($invoice->id)->lockForUpdate()->firstOrFail();
 
+            if ($invoice->status === 'paid') {
+                return false;
+            }
+
+            if (! in_array($invoice->status, ['pending', 'overdue'], true)) {
+                return false;
+            }
+
             $existing = BillingPaymentEvent::where('provider', $provider)
                 ->where('provider_event_id', $eventId)
                 ->first();
@@ -34,10 +42,6 @@ class SubscriptionBillingPaymentService
                 'status' => 'paid',
                 'payload' => $payload,
             ]);
-
-            if ($invoice->status === 'paid') {
-                return false;
-            }
 
             $invoice->update(['status' => 'paid', 'paid_at' => now()]);
             $subscription = Subscription::whereKey($invoice->subscription_id)->lockForUpdate()->first();

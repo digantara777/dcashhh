@@ -36,11 +36,12 @@ class SubscriptionBillingWebhookController extends Controller
         if (strtoupper((string) $invoice->currency) !== 'IDR') {
             return response()->json(['message' => 'Unsupported invoice currency'], 422);
         }
-        if ((int) round((float) $grossAmount) !== (int) $invoice->total) {
+        if (! $this->amountMatches($grossAmount, (int) $invoice->total)) {
             return response()->json(['message' => 'Payment amount mismatch'], 422);
         }
 
         $payments->markPaid($invoice, 'midtrans', (string) ($request->input('transaction_id') ?: $orderId), $orderId, $request->all());
+
         return response()->json(['status' => 'paid']);
     }
 
@@ -66,12 +67,27 @@ class SubscriptionBillingWebhookController extends Controller
         if (strtoupper((string) $invoice->currency) !== 'IDR') {
             return response()->json(['message' => 'Unsupported invoice currency'], 422);
         }
+
         $paidAmount = $request->input('paid_amount', $request->input('amount'));
-        if ($paidAmount !== null && (int) round((float) $paidAmount) !== (int) $invoice->total) {
+        if ($paidAmount === null || ! $this->amountMatches((string) $paidAmount, (int) $invoice->total)) {
             return response()->json(['message' => 'Payment amount mismatch'], 422);
         }
 
         $payments->markPaid($invoice, 'xendit', (string) ($request->input('id') ?: $externalId), $externalId, $request->all());
+
         return response()->json(['status' => 'paid']);
+    }
+
+    private function amountMatches(string $received, int $expected): bool
+    {
+        if (! preg_match('/^(0|[1-9]\d*)(?:\.(\d{1,2}))?$/', $received)) {
+            return false;
+        }
+
+        [$whole, $fraction] = array_pad(explode('.', $received, 2), 2, '');
+
+        return $fraction === ''
+            ? (int) $whole === $expected
+            : (int) $whole === $expected && (int) str_pad($fraction, 2, '0') === 0;
     }
 }
