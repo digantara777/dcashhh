@@ -6,17 +6,29 @@ use App\Data\Outlets\CreateOutletData;
 use App\Models\Outlet;
 use App\Models\Product;
 use App\Models\User;
+use App\Services\SaaS\EntitlementService;
+use App\Support\TenantContext;
 use Illuminate\Support\Facades\DB;
 
-/**
- * Creates a new outlet, initializes its default warehouse, and links existing products.
- */
 class CreateOutletAction
 {
+    public function __construct(
+        private readonly TenantContext $tenantContext,
+        private readonly EntitlementService $entitlements,
+    ) {}
+
     public function execute(CreateOutletData $data, User $actor): Outlet
     {
-        return DB::transaction(function () use ($data, $actor): Outlet {
+        $tenant = $this->tenantContext->resolveForUser($actor) ?? $actor->tenant;
+        if (! $tenant) {
+            throw new \RuntimeException('Tenant context is unavailable.');
+        }
+
+        $this->entitlements->assertCanCreate($tenant, 'outlets');
+
+        return DB::transaction(function () use ($data, $actor, $tenant): Outlet {
             $outlet = Outlet::create([
+                'tenant_id' => $tenant->id,
                 'code' => $data->code,
                 'name' => $data->name,
                 'is_active' => true,
@@ -27,6 +39,7 @@ class CreateOutletAction
             ]);
 
             $warehouse = $outlet->warehouses()->create([
+                'tenant_id' => $tenant->id,
                 'code' => $data->warehouseCode,
                 'name' => $data->warehouseName,
                 'type' => $outlet->is_sales_enabled ? 'branch' : 'warehouse',
@@ -36,7 +49,7 @@ class CreateOutletAction
                 'sort_order' => 0,
             ]);
 
-            $warehouse->products()->syncWithPivotValues(Product::pluck('id'), ['stock' => 0]);
+            $warehouse->products()->syncWithPivotValues(Product::where('tenant_id', $tenant->id)->pluck('id'), ['stock' => 0]);
 
             if (! $actor->isSuperAdmin()) {
                 $actor->outlets()->syncWithoutDetaching([
