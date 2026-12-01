@@ -4,9 +4,11 @@ use App\Http\Middleware\EnforceAbsoluteSessionLifetime;
 use App\Http\Middleware\EnsureActiveCashierShift;
 use App\Http\Middleware\EnsureApiStepUp;
 use App\Http\Middleware\EnsureBotGuard;
+use App\Http\Middleware\EnsureEntitlement;
 use App\Http\Middleware\EnsureNotInstalled;
 use App\Http\Middleware\EnsurePublicRegistrationEnabled;
 use App\Http\Middleware\EnsureRecentPasswordConfirmation;
+use App\Http\Middleware\EnsureSubscriptionActive;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\ResolveTenant;
 use App\Http\Middleware\SecureHeaders;
@@ -45,9 +47,7 @@ return Application::configure(basePath: dirname(__DIR__))
             AddLinkHeadersForPreloadedAssets::class,
         ]);
 
-        $middleware->api(append: [
-            ResolveTenant::class,
-        ]);
+        $middleware->api(append: [ResolveTenant::class]);
 
         $middleware->alias([
             'role' => RoleMiddleware::class,
@@ -61,62 +61,31 @@ return Application::configure(basePath: dirname(__DIR__))
             'api_step_up' => EnsureApiStepUp::class,
             'abilities' => CheckAbilities::class,
             'tenant' => ResolveTenant::class,
+            'subscription.active' => EnsureSubscriptionActive::class,
+            'entitlement' => EnsureEntitlement::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
         $exceptions->render(function (Throwable $exception, Request $request) {
-            if ($exception instanceof ValidationException) {
-                return null;
-            }
-
+            if ($exception instanceof ValidationException) return null;
             if ($exception instanceof MissingAbilityException) {
-                return response()->json([
-                    'message' => $exception->getMessage() ?: 'Missing required ability.',
-                ], Response::HTTP_FORBIDDEN);
+                return response()->json(['message' => $exception->getMessage() ?: 'Missing required ability.'], Response::HTTP_FORBIDDEN);
             }
-
             if ($exception instanceof AuthenticationException) {
-                if ($request->expectsJson() || $request->is('api/*')) {
-                    return response()->json(['message' => 'Unauthenticated.'], Response::HTTP_UNAUTHORIZED);
-                }
-
+                if ($request->expectsJson() || $request->is('api/*')) return response()->json(['message' => 'Unauthenticated.'], Response::HTTP_UNAUTHORIZED);
                 return redirect()->guest(route('login'));
             }
-
             $status = match (true) {
                 $exception instanceof UnauthorizedException => Response::HTTP_FORBIDDEN,
                 $exception instanceof HttpExceptionInterface => $exception->getStatusCode(),
                 default => Response::HTTP_INTERNAL_SERVER_ERROR,
             };
-
             if ($request->expectsJson()) {
-                $message = $exception instanceof UnauthorizedException
-                    ? __('Anda tidak memiliki izin untuk mengakses halaman tersebut.')
-                    : ($exception->getMessage() ?: Response::$statusTexts[$status] ?? 'Server Error');
-
+                $message = $exception instanceof UnauthorizedException ? __('Anda tidak memiliki izin untuk mengakses halaman tersebut.') : ($exception->getMessage() ?: Response::$statusTexts[$status] ?? 'Server Error');
                 return response()->json(['message' => $message], $status);
             }
-
-            if (! in_array($status, [
-                Response::HTTP_UNAUTHORIZED,
-                Response::HTTP_FORBIDDEN,
-                Response::HTTP_NOT_FOUND,
-                419,
-                Response::HTTP_TOO_MANY_REQUESTS,
-                Response::HTTP_INTERNAL_SERVER_ERROR,
-                Response::HTTP_SERVICE_UNAVAILABLE,
-            ], true)) {
-                return null;
-            }
-
-            if (config('app.debug')) {
-                return null;
-            }
-
-            return Inertia::render('Error', [
-                'status' => $status,
-                'homeUrl' => $request->user() ? route('dashboard') : url('/'),
-                'homeLabel' => $request->user() ? __('Kembali ke Dashboard') : __('Kembali ke Beranda'),
-            ])->toResponse($request)->setStatusCode($status);
+            if (! in_array($status, [Response::HTTP_UNAUTHORIZED, Response::HTTP_FORBIDDEN, Response::HTTP_NOT_FOUND, 419, Response::HTTP_TOO_MANY_REQUESTS, Response::HTTP_INTERNAL_SERVER_ERROR, Response::HTTP_SERVICE_UNAVAILABLE], true)) return null;
+            if (config('app.debug')) return null;
+            return Inertia::render('Error', ['status' => $status, 'homeUrl' => $request->user() ? route('dashboard') : url('/'), 'homeLabel' => $request->user() ? __('Kembali ke Dashboard') : __('Kembali ke Beranda')])->toResponse($request)->setStatusCode($status);
         });
     })->create();
