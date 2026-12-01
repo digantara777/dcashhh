@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Models\BillingInvoice;
 use App\Models\Subscription;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
@@ -9,26 +10,24 @@ use Illuminate\Support\Facades\DB;
 class ReconcileSubscriptionsCommand extends Command
 {
     protected $signature = 'subscriptions:reconcile';
-    protected $description = 'Move expired subscriptions into grace or expired status.';
+    protected $description = 'Reconcile expired subscriptions and overdue invoices.';
 
     public function handle(): int
     {
         $now = now();
-        $changed = 0;
+        $subscriptionsChanged = 0;
+        $invoicesChanged = 0;
 
-        DB::transaction(function () use ($now, &$changed): void {
+        DB::transaction(function () use ($now, &$subscriptionsChanged, &$invoicesChanged): void {
             Subscription::query()->whereIn('status', ['trial', 'active'])->where(function ($query) use ($now) {
                 $query->where(function ($q) use ($now) {
                     $q->where('status', 'trial')->whereNotNull('trial_ends_at')->where('trial_ends_at', '<=', $now);
                 })->orWhere(function ($q) use ($now) {
                     $q->where('status', 'active')->whereNotNull('ends_at')->where('ends_at', '<=', $now);
                 });
-            })->with('tenant')->lockForUpdate()->get()->each(function (Subscription $subscription) use ($now, &$changed): void {
-                $subscription->update([
-                    'status' => 'grace_period',
-                    'grace_ends_at' => $now->copy()->addDays(7),
-                ]);
-                $changed++;
+            })->lockForUpdate()->get()->each(function (Subscription $subscription) use ($now, &$subscriptionsChanged): void {
+                $subscription->update(['status' => 'grace_period', 'grace_ends_at' => $now->copy()->addDays(7)]);
+                $subscriptionsChanged++;
             });
 
             Subscription::query()->where('status', 'grace_period')
@@ -36,13 +35,23 @@ class ReconcileSubscriptionsCommand extends Command
                 ->where('grace_ends_at', '<=', $now)
                 ->lockForUpdate()
                 ->get()
-                ->each(function (Subscription $subscription) use (&$changed): void {
+                ->each(function (Subscription $subscription) use (&$subscriptionsChanged): void {
                     $subscription->update(['status' => 'expired']);
-                    $changed++;
+                    $subscriptionsChanged++;
+                });
+
+            BillingInvoice::query()->where('status', 'pending')
+                ->whereNotNull('due_at')
+                ->where('due_at', '<', $now)
+                ->lockForUpdate()
+                ->get()
+                ->each(function (BillingInvoice $invoice) use (&$invoicesChanged): void {
+                    $invoice->update(['status' => 'overdue']);
+                    $invoicesChanged++;
                 });
         });
 
-        $this->info("Reconciled {$changed} subscriptions.");
+        $this->info("Reconciled {$subscriptionsChanged} subscriptions and {$invoicesChanged} overdue invoices.");
         return self::SUCCESS;
     }
 }

@@ -34,6 +34,10 @@ class SubscriptionBillingWebhookController extends Controller
             return response()->json(['message' => 'Invoice not found'], 404);
         }
 
+        if ((int) round((float) $grossAmount) !== (int) $invoice->total) {
+            return response()->json(['message' => 'Payment amount mismatch'], 422);
+        }
+
         $eventId = (string) ($request->input('transaction_id') ?: $orderId);
         $payments->markPaid($invoice, 'midtrans', $eventId, $eventId, $request->all());
 
@@ -58,6 +62,11 @@ class SubscriptionBillingWebhookController extends Controller
         $invoice = BillingInvoice::where('number', $externalId)->first();
         if (! $invoice) {
             return response()->json(['message' => 'Invoice not found'], 404);
+        }
+
+        $paidAmount = $request->input('paid_amount', $request->input('amount'));
+        if ($paidAmount !== null && (int) round((float) $paidAmount) !== (int) $invoice->total) {
+            return response()->json(['message' => 'Payment amount mismatch'], 422);
         }
 
         $eventId = (string) ($request->input('id') ?: $externalId);

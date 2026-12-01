@@ -36,6 +36,7 @@ class AppServiceProvider extends ServiceProvider
             Log::warning('Production security baseline check failed.', ['issues' => $issues]);
         }
 
+        Route::middleware('api')->group(base_path('routes/billing-webhooks.php'));
         Route::middleware('web')->group(base_path('routes/billing.php'));
     }
 }
