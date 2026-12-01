@@ -59,7 +59,7 @@ Safe migration sequence:
 
 1. Create tenants, plans, subscriptions, payments, onboarding, usage, and platform settings tables.
 2. Create one legacy tenant and backfill existing owners and records through controlled migrations/seed scripts.
-3. Add tenant_id to every tenant-owned table, including users, outlets, warehouses, products, categories, customers, suppliers, sales, purchases, finance, CRM, settings, audit logs, and files.
+3. Add tenant_id to every tenant-owned table, including users, outlets, warehouses, products, categories, sales, settings, audit logs, and files.
 4. Replace global uniqueness with tenant-scoped unique constraints where applicable.
 5. Add composite indexes beginning with tenant_id for frequent lookup patterns.
 6. Introduce model global scopes and a tenant context service.
