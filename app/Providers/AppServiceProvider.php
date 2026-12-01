@@ -25,8 +25,7 @@ class AppServiceProvider extends ServiceProvider
         Model::preventLazyLoading(! app()->isProduction());
 
         RateLimiter::for('api', function (Request $request) {
-            return Limit::perMinute(env('API_RATE_LIMIT_PER_MINUTE', 120))
-                ->by($request->user()?->id ?: $request->ip());
+            return Limit::perMinute(env('API_RATE_LIMIT_PER_MINUTE', 120))->by($request->user()?->id ?: $request->ip());
         });
 
         Gate::define('viewApiDocs', fn () => true);
@@ -36,6 +35,7 @@ class AppServiceProvider extends ServiceProvider
             Log::warning('Production security baseline check failed.', ['issues' => $issues]);
         }
 
+        Route::middleware('api')->group(base_path('routes/billing-webhooks.php'));
         Route::middleware('web')->group(base_path('routes/billing.php'));
     }
 }

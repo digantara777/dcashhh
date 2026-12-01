@@ -18,11 +18,11 @@ class SubscriptionBillingPaymentService
         return DB::transaction(function () use ($invoice, $provider, $eventId, $reference, $payload): bool {
             $invoice = BillingInvoice::whereKey($invoice->id)->lockForUpdate()->firstOrFail();
 
-            $event = BillingPaymentEvent::where('provider', $provider)
+            $existing = BillingPaymentEvent::where('provider', $provider)
                 ->where('provider_event_id', $eventId)
                 ->first();
 
-            if ($event) {
+            if ($existing) {
                 return false;
             }
 
@@ -35,26 +35,28 @@ class SubscriptionBillingPaymentService
                 'payload' => $payload,
             ]);
 
-            if ($invoice->status !== 'paid') {
-                $invoice->update(['status' => 'paid', 'paid_at' => now()]);
+            if ($invoice->status === 'paid') {
+                return false;
+            }
 
-                $subscription = Subscription::whereKey($invoice->subscription_id)->lockForUpdate()->first();
-                if ($subscription) {
-                    $startsAt = now();
-                    $endsAt = $invoice->billing_interval === 'annual'
-                        ? $startsAt->copy()->addYear()
-                        : $startsAt->copy()->addMonth();
+            $invoice->update(['status' => 'paid', 'paid_at' => now()]);
+            $subscription = Subscription::whereKey($invoice->subscription_id)->lockForUpdate()->first();
 
-                    $subscription->update([
-                        'status' => 'active',
-                        'billing_interval' => $invoice->billing_interval,
-                        'starts_at' => $startsAt,
-                        'ends_at' => $endsAt,
-                        'next_billing_at' => $endsAt,
-                        'grace_ends_at' => null,
-                        'cancelled_at' => null,
-                    ]);
-                }
+            if ($subscription) {
+                $startsAt = now();
+                $endsAt = $invoice->billing_interval === 'annual'
+                    ? $startsAt->copy()->addYear()
+                    : $startsAt->copy()->addMonth();
+
+                $subscription->update([
+                    'status' => 'active',
+                    'billing_interval' => $invoice->billing_interval,
+                    'starts_at' => $startsAt,
+                    'ends_at' => $endsAt,
+                    'next_billing_at' => $endsAt,
+                    'grace_ends_at' => null,
+                    'cancelled_at' => null,
+                ]);
             }
 
             return true;
