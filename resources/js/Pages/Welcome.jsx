@@ -18,21 +18,12 @@ import {
     IconStar,
     IconArrowRight,
     IconDeviceMobile,
-    IconTerminal2,
     IconQrcode,
     IconApi,
-    IconSettings,
-    IconPackage,
-    IconCashRegister,
-    IconReceipt2,
     IconCircleCheck,
-    IconCircleX,
-    IconCheck,
 } from "@tabler/icons-react";
 
 const GITHUB_URL = "https://github.com/aryadwiputra/point-of-sales";
-const DOCS_URL = `${GITHUB_URL}/blob/main/docs/getting-started.md`;
-const GALLERY_URL = `${GITHUB_URL}/blob/main/docs/screenshots.md`;
 
 const stats = [
     { value: "200+", labelKey: "stats.stars" },
@@ -56,489 +47,130 @@ const features = [
     { icon: IconApi, key: "api" },
 ];
 
-const workflowSteps = [
-    { no: "01", icon: IconSettings, key: "workflow.setup" },
-    { no: "02", icon: IconPackage, key: "workflow.stock" },
-    { no: "03", icon: IconCashRegister, key: "workflow.sell" },
-    { no: "04", icon: IconReceipt2, key: "workflow.lock" },
-    { no: "05", icon: IconChartBar, key: "workflow.report" },
-];
-
-const techStack = [
-    { name: "Laravel 13", logo: "/logos/tech/laravel.svg" },
-    { name: "Inertia.js 3", logo: "/logos/tech/inertia.svg" },
-    { name: "React 19", logo: "/logos/tech/react.svg" },
-    { name: "Tailwind CSS", logo: "/logos/tech/tailwindcss.svg" },
-    { name: "MySQL", logo: "/logos/tech/mysql.svg" },
-    { name: "PWA", logo: "/logos/tech/pwa.svg" },
-];
-
-const screenshots = [
-    { src: "/screenshots/01-dashboard.png", labelKey: "screenshots.dashboard", span: "col-span-2 row-span-2" },
-    { src: "/screenshots/02-pos-checkout.png", labelKey: "screenshots.checkout" },
-    { src: "/screenshots/06-stock-opnames.png", labelKey: "screenshots.opname" },
-    { src: "/screenshots/12-receivables.png", labelKey: "screenshots.receivables" },
-    { src: "/screenshots/15-sales-report.png", labelKey: "screenshots.report" },
-];
-
-const faqKeys = ["free", "branches", "offline", "install", "contribute"];
-
-const quickStart = `git clone https://github.com/aryadwiputra/point-of-sales
-cd point-of-sales
-composer install
-PUPPETEER_SKIP_DOWNLOAD=true npm install
-cp .env.example .env
-php artisan key:generate
-php artisan migrate --seed
-php artisan storage:link
-
-# Jalankan server, queue, logs, dan Vite
-composer run dev
-
-# Buka http://localhost:8000 dan selesaikan wizard /setup`;
-
 export default function Welcome() {
     const { t } = useTranslation("landing");
-    const fits = t("workflow.fits", { returnObjects: true });
-    const doesNotFit = t("workflow.doesNotFit", { returnObjects: true });
 
     return (
         <PublicLayout>
             <PublicSeo titleKey="meta.title" descriptionKey="meta.description" path="/" />
 
-            {/* ============ HERO ============ */}
-            <section className="pt-28 pb-16 px-6">
-                <div className="max-w-7xl mx-auto">
-                    <div className="text-center max-w-4xl mx-auto">
-                        <div className="flex justify-center mb-7">
-                            <BrandLogo height={64} />
-                        </div>
-                        <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary-50 dark:bg-primary-950/50 text-primary-600 dark:text-primary-400 text-sm font-medium mb-6 border border-primary-100 dark:border-primary-900">
-                            <IconBrandGithub size={16} />
+            <section className="relative overflow-hidden px-6 pb-20 pt-16 sm:pt-24 lg:pb-28">
+                <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[620px] bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-primary-100/80 via-slate-50 to-slate-50 dark:from-primary-950/60 dark:via-slate-950 dark:to-slate-950" />
+                <div className="mx-auto max-w-7xl">
+                    <div className="mx-auto max-w-4xl text-center">
+                        <div className="mb-8 flex justify-center"><BrandLogo height={48} /></div>
+                        <div className="inline-flex items-center gap-2 rounded-full border border-primary-200 bg-white/80 px-4 py-2 text-sm font-medium text-primary-700 shadow-sm dark:border-primary-900 dark:bg-slate-900/80 dark:text-primary-300">
+                            <span className="h-2 w-2 rounded-full bg-emerald-500" />
                             {t("hero.badge")}
                         </div>
-
-                        <h1 className="text-5xl md:text-6xl font-extrabold text-slate-900 dark:text-white leading-tight">
+                        <h1 className="mt-7 text-4xl font-black leading-[1.08] tracking-tight text-slate-950 dark:text-white sm:text-6xl lg:text-7xl">
                             {t("hero.title")}
-                            <span className="block mt-2 bg-gradient-to-r from-primary-500 to-primary-600 bg-clip-text text-transparent">
-                                {t("hero.titleAccent")}
-                            </span>
+                            <span className="mt-2 block bg-gradient-to-r from-primary-500 to-indigo-500 bg-clip-text text-transparent">{t("hero.titleAccent")}</span>
                         </h1>
-
-                        <p className="mt-6 text-lg text-slate-600 dark:text-slate-400 max-w-2xl mx-auto">
+                        <p className="mx-auto mt-6 max-w-2xl text-lg leading-8 text-slate-600 dark:text-slate-300 sm:text-xl">
                             {t("hero.desc")}
                         </p>
-
-                        <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
-                            <a
-                                href={GITHUB_URL}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="w-full sm:w-auto px-8 py-4 text-base font-semibold text-white bg-gradient-to-r from-primary-500 to-primary-600 rounded-2xl hover:from-primary-600 hover:to-primary-700 shadow-xl shadow-primary-500/30 transition-all flex items-center justify-center gap-2"
-                            >
-                                <IconStar size={20} />
-                                {t("hero.ctaStar")}
-                                <IconArrowRight size={18} />
-                            </a>
-                            <Link
-                                href="/login"
-                                className="w-full sm:w-auto px-8 py-4 text-base font-semibold text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl hover:border-primary-300 dark:hover:border-primary-700 transition-all flex items-center justify-center gap-2"
-                            >
-                                <IconDeviceMobile size={20} />
-                                {t("hero.ctaDemo")}
+                        <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row">
+                            <Link href="/login" className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary-600 px-6 py-3.5 font-semibold text-white shadow-lg shadow-primary-600/20 transition hover:-translate-y-0.5 hover:bg-primary-700">
+                                <IconDeviceMobile size={19} />{t("hero.ctaDemo")}<IconArrowRight size={18} />
                             </Link>
+                            <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-6 py-3.5 font-semibold text-slate-700 transition hover:border-slate-300 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800">
+                                <IconBrandGithub size={19} />{t("hero.ctaStar")}<IconStar size={16} className="text-amber-400" />
+                            </a>
+                        </div>
+                        <div className="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm text-slate-500 dark:text-slate-400">
+                            <span className="inline-flex items-center gap-1.5"><IconCircleCheck size={16} className="text-emerald-500" />Open source</span>
+                            <span className="inline-flex items-center gap-1.5"><IconCircleCheck size={16} className="text-emerald-500" />Siap untuk multi-outlet</span>
+                            <span className="inline-flex items-center gap-1.5"><IconCircleCheck size={16} className="text-emerald-500" />Bisa digunakan offline</span>
                         </div>
                     </div>
 
-                    {/* App preview */}
-                    <div className="mt-16 relative">
-                        <div className="absolute inset-0 bg-gradient-to-t from-slate-50 dark:from-slate-950 to-transparent z-10 pointer-events-none h-32 bottom-0 top-auto" />
-                        <div className="rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 shadow-2xl bg-white dark:bg-slate-900">
-                            <div className="bg-slate-100 dark:bg-slate-800 px-4 py-3 flex items-center gap-2">
-                                <div className="flex gap-2">
-                                    <div className="w-3 h-3 rounded-full bg-red-400" />
-                                    <div className="w-3 h-3 rounded-full bg-yellow-400" />
-                                    <div className="w-3 h-3 rounded-full bg-green-400" />
-                                </div>
-                                <div className="flex-1 text-center text-xs text-slate-500">
-                                    dikasir.web.id
-                                </div>
+                    <div className="relative mx-auto mt-16 max-w-6xl">
+                        <div aria-hidden="true" className="absolute -inset-4 rounded-[2rem] bg-gradient-to-r from-primary-500/20 via-indigo-500/10 to-cyan-500/20 blur-2xl" />
+                        <div className="relative overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl shadow-slate-900/10 dark:border-slate-700 dark:bg-slate-900">
+                            <div className="flex items-center gap-3 border-b border-slate-200 px-4 py-3 dark:border-slate-700">
+                                <div className="flex gap-1.5"><span className="h-2.5 w-2.5 rounded-full bg-rose-400" /><span className="h-2.5 w-2.5 rounded-full bg-amber-400" /><span className="h-2.5 w-2.5 rounded-full bg-emerald-400" /></div>
+                                <div className="mx-auto rounded-md bg-slate-100 px-20 py-1 text-xs text-slate-500 dark:bg-slate-800">app.dikasir.id</div>
                             </div>
-                            <img
-                                src="/media/revamp-pos.png"
-                                alt="Preview POS Dikasir"
-                                className="w-full"
-                                loading="lazy"
-                            />
+                            <img src="/media/revamp-pos.png" alt="Tampilan dashboard Dikasir" className="block w-full" fetchPriority="high" />
                         </div>
                     </div>
                 </div>
             </section>
 
-            {/* ============ STATS ============ */}
-            <section className="py-12 px-6 border-y border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/50">
-                <div className="max-w-5xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-8">
+            <section className="border-y border-slate-200 bg-white px-6 py-10 dark:border-slate-800 dark:bg-slate-900/60">
+                <div className="mx-auto grid max-w-5xl grid-cols-2 gap-8 md:grid-cols-4">
                     {stats.map((stat) => (
                         <div key={stat.labelKey} className="text-center">
-                            <div className="text-3xl md:text-4xl font-extrabold text-primary-600 dark:text-primary-400">
-                                {stat.value}
-                            </div>
-                            <div className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-                                {t(stat.labelKey)}
-                            </div>
+                            <p className="text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-3xl">{stat.value}</p>
+                            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{t(stat.labelKey)}</p>
                         </div>
                     ))}
                 </div>
             </section>
 
-            {/* ============ SCREENSHOTS ============ */}
-            <section id="screenshot" className="py-20 px-6">
-                <div className="max-w-7xl mx-auto">
-                    <div className="text-center mb-14">
-                        <h2 className="text-3xl md:text-4xl font-bold text-slate-900 dark:text-white">
-                            {t("screenshots.title")}
-                        </h2>
-                        <p className="mt-4 text-slate-600 dark:text-slate-400 max-w-2xl mx-auto">
-                            {t("screenshots.desc")}
-                        </p>
+            <section id="fitur" className="px-6 py-20 sm:py-28">
+                <div className="mx-auto max-w-7xl">
+                    <div className="mx-auto mb-14 max-w-2xl text-center">
+                        <span className="text-sm font-bold uppercase tracking-[0.18em] text-primary-600 dark:text-primary-400">Satu platform, semua operasional</span>
+                        <h2 className="mt-4 text-3xl font-extrabold tracking-tight text-slate-950 dark:text-white sm:text-5xl">{t("features.title")}</h2>
+                        <p className="mt-5 text-lg leading-8 text-slate-600 dark:text-slate-400">{t("features.desc")}</p>
                     </div>
-
-                    <div className="grid grid-cols-2 md:grid-cols-3 gap-4 auto-rows-[140px] md:auto-rows-[180px]">
-                        {screenshots.map((shot) => (
-                            <div
-                                key={shot.src}
-                                className={`${shot.span || ""} relative rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 group`}
-                            >
-                                <img
-                                    src={shot.src}
-                                    alt={t(shot.labelKey)}
-                                    className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-300"
-                                    loading="lazy"
-                                />
-                                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent px-3 py-2">
-                                    <span className="text-xs font-medium text-white">
-                                        {t(shot.labelKey)}
-                                    </span>
+                    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                        {features.map(({ icon: Icon, key }, index) => (
+                            <article key={key} className="group rounded-2xl border border-slate-200 bg-white p-6 transition hover:-translate-y-1 hover:border-primary-200 hover:shadow-xl hover:shadow-primary-900/5 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-primary-800">
+                                <div className={`mb-5 flex h-11 w-11 items-center justify-center rounded-xl ${index % 3 === 0 ? "bg-primary-50 text-primary-600 dark:bg-primary-950/60 dark:text-primary-400" : index % 3 === 1 ? "bg-indigo-50 text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-400" : "bg-cyan-50 text-cyan-600 dark:bg-cyan-950/60 dark:text-cyan-400"}`}>
+                                    <Icon size={23} stroke={1.8} />
                                 </div>
-                            </div>
+                                <h3 className="text-lg font-bold text-slate-900 dark:text-white">{t(`features.${key}.title`)}</h3>
+                                <p className="mt-2 text-sm leading-6 text-slate-600 dark:text-slate-400">{t(`features.${key}.desc`)}</p>
+                            </article>
                         ))}
                     </div>
-
-                    <div className="text-center mt-8">
-                        <a
-                            href={GALLERY_URL}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-2 text-sm font-medium text-primary-600 dark:text-primary-400 hover:text-primary-700 transition-colors"
-                        >
-                            {t("screenshots.gallery")}
-                            <IconArrowRight size={16} />
-                        </a>
+                    <div className="mt-10 text-center">
+                        <Link href="/fitur" className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-700 transition hover:border-primary-300 hover:text-primary-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-primary-700 dark:hover:text-primary-300">
+                            {t("features.cta")}<IconArrowRight size={17} />
+                        </Link>
                     </div>
                 </div>
             </section>
 
-            {/* ============ WORKFLOW ============ */}
-            <section id="alur" className="py-20 px-6">
-                <div className="max-w-7xl mx-auto">
-                    <div className="text-center mb-16">
-                        <h2 className="text-3xl md:text-4xl font-bold text-slate-900 dark:text-white">
-                            {t("workflow.title")}
-                        </h2>
-                        <p className="mt-4 text-slate-600 dark:text-slate-400 max-w-2xl mx-auto">
-                            {t("workflow.desc")}
-                        </p>
-                    </div>
-
-                    <div className="relative">
-                        <div
-                            aria-hidden="true"
-                            className="hidden lg:block absolute left-5 right-5 top-5 h-px bg-gradient-to-r from-transparent via-primary-500/35 to-transparent"
-                        />
-                        <ol className="grid gap-10 lg:grid-cols-5 lg:gap-6">
-                            {workflowSteps.map((step) => (
-                                <li key={step.no} className="relative">
-                                    <div className="flex items-center gap-3 mb-4">
-                                        <span className="relative z-10 w-10 h-10 shrink-0 rounded-xl bg-gradient-to-br from-primary-500 to-primary-600 text-white text-sm font-bold flex items-center justify-center shadow-lg shadow-primary-500/25">
-                                            {step.no}
-                                        </span>
-                                        <step.icon
-                                            size={22}
-                                            className="text-primary-600 dark:text-primary-400"
-                                        />
-                                    </div>
-                                    <h3 className="text-base font-semibold text-slate-900 dark:text-white">
-                                        {t(`${step.key}.title`)}
-                                    </h3>
-                                    <p className="mt-2 text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                                        {t(`${step.key}.desc`)}
-                                    </p>
-                                    <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
-                                        <span className="font-semibold text-primary-600 dark:text-primary-400">
-                                            {t("workflow.resultLabel")}:
-                                        </span>{" "}
-                                        {t(`${step.key}.result`)}
-                                    </p>
-                                </li>
+            <section id="screenshot" className="border-y border-slate-200 bg-white px-6 py-20 dark:border-slate-800 dark:bg-slate-900/50 sm:py-24">
+                <div className="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-2">
+                    <div>
+                        <span className="text-sm font-bold uppercase tracking-[0.18em] text-primary-600 dark:text-primary-400">Dirancang untuk bisnis yang berkembang</span>
+                        <h2 className="mt-4 text-3xl font-extrabold tracking-tight text-slate-950 dark:text-white sm:text-4xl">{t("workflow.title")}</h2>
+                        <p className="mt-5 text-lg leading-8 text-slate-600 dark:text-slate-400">{t("workflow.desc")}</p>
+                        <div className="mt-8 space-y-4">
+                            {["pos", "warehouse", "reports"].map((key) => (
+                                <div key={key} className="flex items-start gap-3">
+                                    <IconCircleCheck size={21} className="mt-0.5 shrink-0 text-emerald-500" />
+                                    <p className="text-sm leading-6 text-slate-600 dark:text-slate-300">{t(`features.${key}.desc`)}</p>
+                                </div>
                             ))}
-                        </ol>
-                    </div>
-
-                    <div className="grid md:grid-cols-2 gap-6 mt-16">
-                        <div className="rounded-2xl border border-emerald-200 dark:border-emerald-900 bg-emerald-50/60 dark:bg-emerald-950/20 p-6">
-                            <div className="flex items-center gap-2 mb-4">
-                                <IconCircleCheck
-                                    size={20}
-                                    className="text-emerald-600 dark:text-emerald-400"
-                                />
-                                <h3 className="font-semibold text-slate-900 dark:text-white">
-                                    {t("workflow.fitsTitle")}
-                                </h3>
-                            </div>
-                            <ul className="space-y-3">
-                                {fits.map((item) => (
-                                    <li key={item} className="flex gap-2.5 text-sm text-slate-700 dark:text-slate-300">
-                                        <IconCheck
-                                            size={16}
-                                            className="mt-0.5 shrink-0 text-emerald-600 dark:text-emerald-400"
-                                        />
-                                        <span>{item}</span>
-                                    </li>
-                                ))}
-                            </ul>
                         </div>
-
-                        <div className="rounded-2xl border border-rose-200 dark:border-rose-900 bg-rose-50/60 dark:bg-rose-950/20 p-6">
-                            <div className="flex items-center gap-2 mb-4">
-                                <IconCircleX
-                                    size={20}
-                                    className="text-rose-600 dark:text-rose-400"
-                                />
-                                <h3 className="font-semibold text-slate-900 dark:text-white">
-                                    {t("workflow.doesNotFitTitle")}
-                                </h3>
-                            </div>
-                            <ul className="space-y-3">
-                                {doesNotFit.map((item) => (
-                                    <li key={item} className="flex gap-2.5 text-sm text-slate-700 dark:text-slate-300">
-                                        <span className="mt-[7px] w-1.5 h-1.5 shrink-0 rounded-full bg-rose-500" />
-                                        <span>{item}</span>
-                                    </li>
-                                ))}
-                            </ul>
-                        </div>
-                    </div>
-
-                    <p className="text-center mt-8 text-sm text-slate-500 dark:text-slate-400">
-                        {t("workflow.detailPrefix")}{" "}
-                        <Link
-                            href="/dokumentasi"
-                            className="font-medium text-primary-600 dark:text-primary-400 hover:text-primary-700 transition-colors"
-                        >
-                            {t("workflow.detailDocs")}
-                        </Link>{" "}
-                        {t("workflow.detailOr")}{" "}
-                        <Link
-                            href="/fitur"
-                            className="font-medium text-primary-600 dark:text-primary-400 hover:text-primary-700 transition-colors"
-                        >
-                            {t("workflow.detailFeatures")}
-                        </Link>
-                        .
-                    </p>
-                </div>
-            </section>
-
-            {/* ============ FEATURES ============ */}
-            <section id="fitur" className="py-20 px-6 bg-white dark:bg-slate-900/50 border-y border-slate-200 dark:border-slate-800">
-                <div className="max-w-7xl mx-auto">
-                    <div className="text-center mb-16">
-                        <h2 className="text-3xl md:text-4xl font-bold text-slate-900 dark:text-white">
-                            {t("features.title")}
-                        </h2>
-                        <p className="mt-4 text-slate-600 dark:text-slate-400 max-w-2xl mx-auto">
-                            {t("features.desc")}
-                        </p>
-                    </div>
-
-                    <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-                        {features.map((feature) => (
-                            <div
-                                key={feature.key}
-                                className="group p-6 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800 hover:border-primary-200 dark:hover:border-primary-800 hover:shadow-lg hover:shadow-primary-500/5 transition-all"
-                            >
-                                <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-primary-500 to-primary-600 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
-                                    <feature.icon size={24} className="text-white" />
-                                </div>
-                                <h3 className="text-lg font-semibold text-slate-900 dark:text-white mb-2">
-                                    {t(`features.${feature.key}.title`)}
-                                </h3>
-                                <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                                    {t(`features.${feature.key}.desc`)}
-                                </p>
-                            </div>
-                        ))}
-                    </div>
-
-                    <div className="text-center mt-10">
-                        <Link
-                            href="/fitur"
-                            className="inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold text-primary-600 dark:text-primary-400 border border-primary-200 dark:border-primary-800 rounded-xl hover:bg-primary-50 dark:hover:bg-primary-950/40 transition-colors"
-                        >
-                            {t("features.cta")}
-                            <IconArrowRight size={16} />
+                        <Link href="/dokumentasi" className="mt-8 inline-flex items-center gap-2 font-semibold text-primary-600 hover:text-primary-700 dark:text-primary-400">
+                            {t("workflow.detailDocs")}<IconArrowRight size={18} />
                         </Link>
                     </div>
-                </div>
-            </section>
-
-            {/* ============ TECH STACK ============ */}
-            <section className="py-16 px-6">
-                <div className="max-w-4xl mx-auto text-center">
-                    <h2 className="text-3xl font-bold text-slate-900 dark:text-white mb-4">
-                        {t("tech.title")}
-                    </h2>
-                    <p className="text-slate-600 dark:text-slate-400 mb-10">
-                        {t("tech.desc")}
-                    </p>
-                    <div className="flex flex-wrap justify-center gap-4">
-                        {techStack.map((tech) => (
-                            <div
-                                key={tech.name}
-                                className="flex items-center gap-3 px-5 py-2.5 bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700"
-                            >
-                                <img
-                                    src={tech.logo}
-                                    alt=""
-                                    aria-hidden="true"
-                                    loading="lazy"
-                                    className="h-6 w-6 object-contain"
-                                />
-                                <span className="font-medium text-slate-700 dark:text-slate-300">
-                                    {tech.name}
-                                </span>
+                    <div className="grid grid-cols-2 gap-3">
+                        {["/screenshots/02-pos-checkout.png", "/screenshots/06-stock-opnames.png", "/screenshots/12-receivables.png", "/screenshots/15-sales-report.png"].map((src, index) => (
+                            <div key={src} className={`overflow-hidden rounded-xl border border-slate-200 bg-slate-100 shadow-lg dark:border-slate-700 dark:bg-slate-800 ${index === 0 || index === 3 ? "translate-y-5" : ""}`}>
+                                <img src={src} alt="Pratinjau fitur Dikasir" loading="lazy" className="h-full min-h-36 w-full object-cover object-top transition duration-500 hover:scale-105" />
                             </div>
                         ))}
                     </div>
                 </div>
             </section>
 
-            {/* ============ INSTALLATION ============ */}
-            <section id="instalasi" className="py-20 px-6 bg-white dark:bg-slate-900/50 border-y border-slate-200 dark:border-slate-800">
-                <div className="max-w-4xl mx-auto">
-                    <div className="text-center mb-12">
-                        <h2 className="text-3xl md:text-4xl font-bold text-slate-900 dark:text-white">
-                            {t("install.title")}
-                        </h2>
-                        <p className="mt-4 text-slate-600 dark:text-slate-400">
-                            {t("install.desc")}
-                        </p>
-                    </div>
-
-                    <div className="bg-slate-900 dark:bg-slate-800 rounded-2xl p-6 overflow-hidden">
-                        <div className="flex items-center gap-2 mb-4">
-                            <IconTerminal2 size={16} className="text-slate-500" />
-                            <span className="text-xs font-mono text-slate-500">bash</span>
-                        </div>
-                        <pre className="text-sm text-slate-300 font-mono overflow-x-auto leading-relaxed">
-                            {quickStart}
-                        </pre>
-                    </div>
-
-                    <div className="mt-6 text-center">
-                        <a
-                            href={DOCS_URL}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-2 text-sm font-medium text-primary-600 dark:text-primary-400 hover:text-primary-700 transition-colors"
-                        >
-                            {t("install.docs")}
-                            <IconArrowRight size={16} />
-                        </a>
-                    </div>
-                </div>
-            </section>
-
-            {/* ============ DEMO ============ */}
-            <section className="py-16 px-6">
-                <div className="max-w-3xl mx-auto">
-                    <div className="rounded-2xl border border-primary-200 dark:border-primary-900 bg-primary-50/50 dark:bg-primary-950/30 p-8 text-center">
-                        <h2 className="text-2xl md:text-3xl font-bold text-slate-900 dark:text-white mb-2">
-                            {t("demo.title")}
-                        </h2>
-                        <p className="text-slate-600 dark:text-slate-400 mb-6">
-                            {t("demo.desc")}
-                        </p>
-                        <Link
-                            href="/setup"
-                            className="inline-flex items-center gap-2 px-8 py-4 bg-gradient-to-r from-primary-500 to-primary-600 text-white font-semibold rounded-2xl hover:from-primary-600 hover:to-primary-700 shadow-lg shadow-primary-500/25 transition-all"
-                        >
-                            {t("demo.cta")}
-                            <IconArrowRight size={18} />
-                        </Link>
-                    </div>
-                </div>
-            </section>
-
-            {/* ============ FAQ ============ */}
-            <section id="faq" className="py-20 px-6 bg-white dark:bg-slate-900/50 border-y border-slate-200 dark:border-slate-800">
-                <div className="max-w-3xl mx-auto">
-                    <div className="text-center mb-12">
-                        <h2 className="text-3xl md:text-4xl font-bold text-slate-900 dark:text-white">
-                            {t("faq.title")}
-                        </h2>
-                    </div>
-                    <div className="space-y-4">
-                        {faqKeys.map((key) => (
-                            <details
-                                key={key}
-                                className="group rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 open:shadow-md transition-all"
-                            >
-                                <summary className="flex items-center justify-between gap-4 px-5 py-4 cursor-pointer list-none">
-                                    <span className="font-medium text-slate-900 dark:text-white">
-                                        {t(`faq.${key}.q`)}
-                                    </span>
-                                    <span className="text-primary-500 group-open:rotate-45 transition-transform text-lg">
-                                        +
-                                    </span>
-                                </summary>
-                                <p className="px-5 pb-5 text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                                    {t(`faq.${key}.a`)}
-                                </p>
-                            </details>
-                        ))}
-                    </div>
-                </div>
-            </section>
-
-            {/* ============ CTA ============ */}
-            <section className="py-20 px-6">
-                <div className="max-w-4xl mx-auto">
-                    <div className="bg-gradient-to-r from-primary-500 to-primary-600 rounded-3xl p-12 text-center text-white">
-                        <h2 className="text-3xl md:text-4xl font-bold mb-4">
-                            {t("cta.title")}
-                        </h2>
-                        <p className="text-lg opacity-90 mb-8 max-w-xl mx-auto">
-                            {t("cta.desc")}
-                        </p>
-                        <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-                            <a
-                                href={GITHUB_URL}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex items-center gap-2 px-8 py-4 bg-white text-primary-600 font-semibold rounded-2xl hover:bg-slate-50 transition-colors"
-                            >
-                                <IconBrandGithub size={20} />
-                                {t("cta.star")}
-                            </a>
-                            <Link
-                                href="/login"
-                                className="inline-flex items-center gap-2 px-8 py-4 border border-white/40 text-white font-semibold rounded-2xl hover:bg-white/10 transition-colors"
-                            >
-                                {t("cta.demo")}
-                                <IconArrowRight size={18} />
-                            </Link>
-                        </div>
+            <section id="instalasi" className="px-6 py-20 sm:py-24">
+                <div className="mx-auto max-w-5xl overflow-hidden rounded-3xl bg-slate-950 px-7 py-12 text-center shadow-2xl sm:px-16 sm:py-16">
+                    <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-white/10 text-primary-300"><IconBrandGithub size={27} /></div>
+                    <h2 className="mt-6 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">{t("cta.title")}</h2>
+                    <p className="mx-auto mt-4 max-w-2xl text-lg leading-7 text-slate-300">{t("cta.desc")}</p>
+                    <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+                        <Link href="/setup" className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary-500 px-6 py-3.5 font-semibold text-white transition hover:bg-primary-400">{t("demo.cta")}<IconArrowRight size={18} /></Link>
+                        <Link href="/dokumentasi" className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/20 px-6 py-3.5 font-semibold text-white transition hover:bg-white/10">{t("install.docs")}</Link>
                     </div>
                 </div>
             </section>
